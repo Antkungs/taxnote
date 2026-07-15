@@ -1,0 +1,38 @@
+appId: app.taxnote.desktop
+productName: TaxNote
+directories:
+  output: dist-desktop
+  buildResources: electron/resources
+
+# The Next standalone server + its static assets become resources/app.
+files:
+  - electron/**/*
+extraResources:
+  - from: .next/standalone
+    to: app
+  - from: .next/static
+    to: app/.next/static
+  - from: public
+    to: app/public
+  - from: db/migrations
+    to: app/db/migrations
+
+# We control the native rebuild ourselves (electron-rebuild before packaging,
+# see the desktop:* scripts) so electron-builder must not re-run it. afterPack
+# then copies node_modules into the standalone app and forces the Electron-ABI
+# better_sqlite3.node into every location.
+npmRebuild: false
+afterPack: electron/after-pack.cjs
+
+mac:
+  target: [dmg]
+  category: public.app-category.finance
+  identity: null # unsigned local build
+
+win:
+  target: [nsis]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true

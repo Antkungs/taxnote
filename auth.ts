@@ -2,7 +2,8 @@ import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { db, users } from "@/db";
+import { db, profiles, users } from "@/db";
+import { IS_LOCAL, LOCAL_USER_ID } from "@/lib/local-mode";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
@@ -40,8 +41,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
 });
 
-/** Numeric user id of the current session, or null. */
+/** In the desktop build there is exactly one local user; seed it once. */
+function ensureLocalUser(): number {
+  const existing = db.select({ id: users.id }).from(users).where(eq(users.id, LOCAL_USER_ID)).get();
+  if (existing) return existing.id;
+  const inserted = db
+    .insert(users)
+    .values({ id: LOCAL_USER_ID, email: "local@taxnote.app", passwordHash: "-", name: "เครื่องนี้" })
+    .run();
+  const uid = Number(inserted.lastInsertRowid);
+  db.insert(profiles).values({ userId: uid }).run();
+  return uid;
+}
+
+/** Numeric user id of the current session, or null. LOCAL_MODE skips auth. */
 export async function currentUserId(): Promise<number | null> {
+  if (IS_LOCAL) return ensureLocalUser();
   const session = await auth();
   const id = session?.user?.id;
   return id ? Number(id) : null;

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { IS_LOCAL } from "@/lib/local-mode";
 import { buttonClass } from "@/components/ui/primitives";
 import { PaperCard } from "@/components/ui/paper";
 
@@ -10,6 +12,8 @@ const FEATURES = [
 ];
 
 export default function Home() {
+  // Desktop build has no accounts — open the notebook straight away.
+  if (IS_LOCAL) redirect("/app");
   return (
     <main className="mx-auto flex w-full max-w-[880px] flex-1 flex-col px-6 py-[clamp(48px,9vh,96px)]">
       <p className="text-[13px] font-semibold tracking-[0.14em] text-pen">TAXNOTE</p>
