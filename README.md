@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+**🇹🇭 ภาษาไทย** &nbsp;·&nbsp; [🇬🇧 English](./README.en.md)
 
-First, run the development server:
+</div>
+
+> GitHub แสดง README เป็นเอกสารนิ่ง (ไม่มี JavaScript) เลย **ทำปุ่มกดสลับภาษาจริงๆ ไม่ได้** — ที่เห็นด้านบนคือลิงก์สลับภาษา คลิก "English" เพื่อไปอ่านฉบับอังกฤษ
+
+# TaxNote — สมุดจดรายได้และภาษี 🧾
+
+จดรายได้ทีละบรรทัดเหมือนเขียนลงกระดาษ แล้วรู้ทันทีว่าปีนี้ต้องจ่ายภาษีเท่าไหร่ —
+คำนวณภาษีเงินได้บุคคลธรรมดา (ปีภาษี 2568) แบบขั้นบันได พร้อมค่าลดหย่อนและเครดิตหัก ณ ที่จ่าย
+
+ธีม "จดกระดาษ" เรียบๆ · ภาษาไทย · โอเพนซอร์ส
+
+## ใช้ได้ 2 แบบ
+
+| แบบ | เหมาะกับ | บัญชีผู้ใช้ | ข้อมูลเก็บที่ |
+|---|---|---|---|
+| **เว็บ** | ทำเป็นเว็บให้หลายคนสมัครใช้ | สมัคร/เข้าสู่ระบบจริง | เซิร์ฟเวอร์ที่ deploy |
+| **เดสก์ท็อป** | รันบนเครื่องตัวเอง ออฟไลน์ | ไม่มี — เปิดใช้เลย | เครื่องของผู้ใช้ (SQLite) |
+
+## ความเป็นส่วนตัวของข้อมูล
+
+**ข้อมูลรายได้/ภาษีของแต่ละคนแยกกันสมบูรณ์ ไม่ติดไปกับโค้ด** — ไฟล์ฐานข้อมูล
+(`*.db`) และ secret (`.env`) ถูก `.gitignore` ไว้ ไม่ถูก push ขึ้น git คนที่ clone
+ไปได้แค่โค้ดเปล่า ต่างคนต่างมีข้อมูลของตัวเอง
+
+- เดสก์ท็อป (macOS): `~/Library/Application Support/taxnote/db/taxnote.db`
+- เดสก์ท็อป (Windows): `%APPDATA%\taxnote\db\taxnote.db`
+
+## เริ่มใช้งาน (โหมดเว็บ)
+
+ต้องมี **Node ≥ 20** และ **pnpm** (`npm i -g pnpm`)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env.local           # แล้วใส่ secret ของตัวเอง (ดูด้านล่าง)
+pnpm db:push                          # สร้างตารางฐานข้อมูล
+pnpm dev                             # เปิดที่ http://localhost:3100
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+สร้าง `AUTH_SECRET` ของตัวเองใน `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+echo "AUTH_SECRET=$(openssl rand -base64 32)" >> .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## สร้างแอปเดสก์ท็อป (ออฟไลน์ ไม่ต้อง login)
 
-## Learn More
+⚠️ ต้อง build บน OS ที่จะใช้จริง (better-sqlite3 เป็น native module — คอมไพล์ข้าม OS ไม่ได้)
 
-To learn more about Next.js, take a look at the following resources:
+| จะได้ | รันบน | คำสั่ง |
+|---|---|---|
+| `.dmg` (macOS) | เครื่อง Mac | `pnpm desktop:mac` |
+| `.exe` installer (Windows) | เครื่อง Windows | `pnpm desktop:win` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+ไฟล์ผลลัพธ์อยู่ใน `dist-desktop/` — แจกให้คนอื่นติดตั้งได้ (ผ่าน Google Drive/USB/GitHub Release)
+รายละเอียดเพิ่มเติม: [`docs/DESKTOP-BUILD.md`](./docs/DESKTOP-BUILD.md)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## ฟีเจอร์
 
-## Deploy on Vercel
+- จดรายได้ 8 ประเภท (มาตรา 40(1)–(8)) + หัก ณ ที่จ่าย + Export CSV
+- คำนวณภาษีสด: ค่าใช้จ่ายเหมา → ค่าลดหย่อน (พร้อมเพดานทุกตัว) → ขั้นบันได → เครดิต WHT
+- แผนภาพขั้นบันไดว่าเสียตรงไหนเท่าไหร่ + ได้เงินคืน/ต้องจ่ายเพิ่ม
+- เตือนเมื่อรายได้ใกล้เกณฑ์จดทะเบียน VAT (1.8 ล้าน)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## เทคโนโลยี
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16 (App Router) · Tailwind CSS v4 · Drizzle ORM + SQLite · Auth.js v5 ·
+Electron (เดสก์ท็อป) · Vitest + Playwright
+
+```bash
+pnpm test           # ทดสอบ tax engine (คำนวณมือ 18 เคส)
+```
+
+## หมายเหตุ
+
+ตัวเลขภาษีอ้างอิงอัตราปีภาษี 2568 (อยู่ในไฟล์เดียว `lib/tax/year2568.ts`)
+ใช้เพื่อ**ประมาณการ** ไม่ใช่คำแนะนำทางภาษีอย่างเป็นทางการ
+
+---
+
+<div align="center">
+🐕‍🦺 พัฒนาด้วยความช่วยเหลือจาก Ant Oracle (AI)
+</div>
