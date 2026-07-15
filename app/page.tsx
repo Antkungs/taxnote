@@ -1,65 +1,49 @@
-import Image from "next/image";
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/primitives";
+import { PaperCard } from "@/components/ui/paper";
+
+const FEATURES = [
+  { title: "จดรายได้เหมือนจดสมุด", desc: "วันที่ · จำนวนเงิน · ประเภทเงินได้ · หัก ณ ที่จ่าย — บรรทัดเดียวจบ" },
+  { title: "เห็นภาษีสดๆ ทุกครั้งที่จด", desc: "คำนวณขั้นบันไดอัตโนมัติ พร้อมแยกให้ดูทีละขั้นว่าเสียตรงไหนเท่าไหร่" },
+  { title: "ค่าลดหย่อนครบ ไม่ต้องจำเพดาน", desc: "ประกัน กองทุน บริจาค — ระบบรู้เพดานให้ทุกตัว" },
+  { title: "ไม่พลาดกำหนดยื่น", desc: "เตือน ภ.ง.ด.94 กลางปี และ ภ.ง.ด.90/91 ต้นปี พร้อมยอดประมาณการ" },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="mx-auto flex w-full max-w-[880px] flex-1 flex-col px-6 py-[clamp(48px,9vh,96px)]">
+      <p className="text-[13px] font-semibold tracking-[0.14em] text-pen">TAXNOTE</p>
+      <h1 className="mt-3 max-w-[620px] text-[clamp(30px,5vw,44px)] font-bold leading-[1.2] tracking-tight">
+        สมุดจดรายได้
+        <br />
+        ที่คำนวณภาษีให้เสร็จ
+      </h1>
+      <p className="mt-4 max-w-[520px] text-[16.5px] leading-relaxed text-ink-2">
+        จดรายได้ทีละบรรทัดเหมือนเขียนลงกระดาษ แล้วรู้ทันทีว่าปีนี้ต้องจ่ายภาษีเท่าไหร่
+        — ขั้นบันได ค่าลดหย่อน เครดิตหัก ณ ที่จ่าย คิดให้ครบ
+      </p>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link href="/register" className={buttonClass("primary", "lg")}>
+          เริ่มใช้งาน — สมัครฟรี
+        </Link>
+        <Link href="/login" className={buttonClass("ghost", "lg")}>
+          เข้าสู่ระบบ
+        </Link>
+      </div>
+
+      <div className="mt-14 grid gap-4 sm:grid-cols-2">
+        {FEATURES.map((f) => (
+          <PaperCard key={f.title} className="px-5 py-4">
+            <h2 className="text-[15.5px] font-bold">{f.title}</h2>
+            <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{f.desc}</p>
+          </PaperCard>
+        ))}
+      </div>
+
+      <p className="mt-12 text-[12.5px] text-ink-3">
+        ตัวเลขภาษีอ้างอิงอัตราปีภาษี 2568 — ใช้เพื่อประมาณการ ไม่ใช่คำแนะนำทางภาษีอย่างเป็นทางการ
+      </p>
+    </main>
   );
 }

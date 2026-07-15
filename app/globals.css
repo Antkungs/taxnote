@@ -1,26 +1,52 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * "จดกระดาษ" palette — cream paper, dark ink, fountain-pen blue as the only
+ * primary, red pen reserved for tax-due / negative numbers.
+ */
+@theme {
+  --color-paper: #faf9f4;
+  --color-paper-2: #f3f1e8;
+  --color-line: #e4e0d3;
+  --color-ink: #26241f;
+  --color-ink-2: #5c574b;
+  --color-ink-3: #98917f;
+  --color-pen: #1f4e79;
+  --color-pen-soft: #e9eff6;
+  --color-redpen: #c0392b;
+  --color-redpen-soft: #faece9;
+  --color-okgreen: #1e7a3c;
+  --color-okgreen-soft: #e9f4ec;
+
+  --font-sans: var(--font-sarabun), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-paper: 0 1px 2px rgb(38 36 31 / 0.06), 0 4px 14px rgb(38 36 31 / 0.07);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  /* Tailwind v4 preflight resets <button> to cursor:default — put it back. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Notebook ruled lines — sits behind list rows (44px rhythm). */
+.ruled {
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 43px,
+    var(--color-line) 43px,
+    var(--color-line) 44px
+  );
+}
+
+/* Money and other figures always align like a ledger. */
+.num {
+  font-variant-numeric: tabular-nums;
 }
